@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DriveLog IL">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>DriveLog IL</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f30;--panel2:#202d40;--muted:#9aabc1;--green:#55d69e;--blue:#79aaff;--line:#2a3a50}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111e31,#090f1b 55%);color:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:560px;margin:auto;padding:env(safe-area-inset-top) 18px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 2px 18px}h1{font-size:23px;margin:0;letter-spacing:-.5px}.tag{font-size:11px;font-weight:800;letter-spacing:1px;color:#071b13;background:var(--green);padding:7px 10px;border-radius:20px}
+.panel{background:rgba(21,31,48,.96);border:1px solid var(--line);border-radius:22px;padding:19px;margin:12px 0;box-shadow:0 12px 35px #0002}.eyebrow{font-size:11px;letter-spacing:1.3px;color:var(--muted);font-weight:750}.clock{font-size:clamp(42px,12vw,58px);font-weight:750;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:12px 0 3px}.sub{color:var(--muted);font-size:13px}.bar{height:9px;background:#2a394d;border-radius:20px;overflow:hidden;margin:13px 0 8px}.fill{height:100%;background:var(--green);width:0%;border-radius:20px;transition:width .2s}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.stat{background:var(--panel2);border-radius:15px;padding:14px}.stat strong{display:block;font-size:25px;margin-bottom:3px;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--muted)}button,input,textarea{font:inherit}button{border:0;border-radius:14px;padding:14px 16px;font-weight:750;cursor:pointer}.primary{background:var(--green);color:#071b13;width:100%;font-size:16px}.secondary{background:var(--panel2);color:#f4f7fb}.danger{background:#492633;color:#ffd9e2}.row{display:flex;gap:9px}.row>*{flex:1}.controls{margin-top:16px}.toggle{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);padding:12px 14px;border-radius:14px;margin-top:12px}.toggle label{font-size:14px;font-weight:650}.toggle input{width:21px;height:21px;accent-color:var(--green)}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted);font-weight:650}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#0d1726;color:white;padding:12px;outline:none}.field textarea{min-height:65px;resize:vertical}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 8px}.sectionhead h2{font-size:17px;margin:0}.trip{background:var(--panel2);border-radius:14px;padding:13px;margin:9px 0}.triptop{display:flex;justify-content:space-between;gap:10px;font-weight:700}.trip small{color:var(--muted);display:block;margin-top:6px}.empty{color:var(--muted);font-size:13px;padding:14px 2px}.foot{font-size:11px;line-height:1.5;color:#8192a8;text-align:center;margin:22px 8px}.hidden{display:none!important}.pill{font-size:11px;border-radius:20px;padding:5px 8px;background:#30445c;color:#dce8f7}
+</style>
+</head>
+<body>
+<main>
+<header><h1>DriveLog <span style="color:var(--green)">IL</span></h1><span class="tag">ILLINOIS PERMIT</span></header>
+<section class="panel">
+ <div class="eyebrow">CURRENT DRIVING SESSION</div>
+ <div class="clock" id="clock">00:00:00</div>
+ <div class="sub" id="status">Ready when you are.</div>
+ <div class="toggle"><label for="night">Night driving</label><input id="night" type="checkbox"></div>
+ <div class="controls" id="startControls"><button class="primary" id="start">START SESSION</button></div>
+ <div class="controls row hidden" id="activeControls"><button class="secondary" id="pause">PAUSE</button><button class="danger" id="finish">END & SAVE</button></div>
+</section>
+<section class="panel">
+ <div class="eyebrow">YOUR 50-HOUR GOAL</div>
+ <div class="bar"><div class="fill" id="totalBar"></div></div>
+ <div class="row" style="justify-content:space-between"><strong id="totalText">0h 0m / 50h</strong><span class="sub" id="totalPct">0%</span></div>
+ <div class="stats">
+  <div class="stat"><strong id="dayHours">0h 0m</strong><span>Daytime driving</span></div>
+  <div class="stat"><strong id="nightHours">0h 0m</strong><span>Nighttime driving / 10h</span><div class="bar"><div class="fill" id="nightBar"></div></div></div>
+ </div>
+</section>
+<div class="sectionhead"><h2>Session details</h2></div>
+<section class="panel">
+ <div class="field"><label for="supervisor">Supervising driver</label><input id="supervisor" placeholder="Parent / guardian name"></div>
+ <div class="field"><label for="notes">Notes (optional)</label><textarea id="notes" placeholder="Weather, roads practiced, etc."></textarea></div>
+ <div class="sub">Details are saved with your next completed session.</div>
+</section>
+<div class="sectionhead"><h2>Driving history</h2><button class="secondary" id="export" style="padding:9px 12px;font-size:12px">EXPORT CSV</button></div>
+<section id="history" class="panel"><div class="empty">No sessions saved yet.</div></section>
+<p class="foot">DriveLog IL is a personal tracking aid, not an official state driving record. Have your supervising adult verify your log and follow current Illinois rules. Never use your phone while driving—start, pause, and end sessions only when safely parked.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='drivelog-il-v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"trips":[]}');
+let session=null, tick=null;
+const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+const fmt=s=>{s=Math.max(0,Math.floor(s));let h=Math.floor(s/3600),m=Math.floor(s%3600/60);return `${h}h ${m}m`};
+const clockFmt=s=>{s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+function totals(){return data.trips.reduce((a,t)=>({day:a.day+t.day,night:a.night+t.night}),{day:0,night:0})}
+function elapsed(){return session?session.elapsed+(session.running?Math.floor((Date.now()-session.segmentStart)/1000):0):0}
+function update(){
+ const e=elapsed();$('clock').textContent=clockFmt(e);
+ if(session){$('status').textContent=session.running?'Timer running • '+(session.night?'Night segment':'Daytime segment'):'Paused';}
+ const t=totals(),all=t.day+t.night,pct=Math.min(100,all/180000*100),np=Math.min(100,t.night/36000*100);
+ $('totalBar').style.width=pct+'%';$('nightBar').style.width=np+'%';
+ $('totalText').textContent=fmt(all)+' / 50h';$('totalPct').textContent=Math.floor(pct)+'%';
+ $('dayHours').textContent=fmt(t.day);$('nightHours').textContent=fmt(t.night);
+ renderHistory();
+}
+function settle(){if(session&&session.running){let d=Math.max(0,Math.floor((Date.now()-session.segmentStart)/1000));session.elapsed+=d;if(session.night)session.nightSeconds+=d;else session.daySeconds+=d;session.segmentStart=Date.now()}}
+function start(){session={started:new Date().toISOString(),segmentStart:Date.now(),elapsed:0,daySeconds:0,nightSeconds:0,night:$('night').checked,running:true};$('startControls').classList.add('hidden');$('activeControls').classList.remove('hidden');$('night').disabled=false;update();tick=setInterval(update,500)}
+function pause(){settle();session.running=false;$('pause').textContent='RESUME';$('pause').onclick=resume;update()}
+function resume(){session.segmentStart=Date.now();session.running=true;$('pause').textContent='PAUSE';$('pause').onclick=pause;update()}
+function finish(){settle();let duration=session.daySeconds+session.nightSeconds;if(duration>0){data.trips.unshift({date:session.started,day:session.daySeconds,night:session.nightSeconds,supervisor:$('supervisor').value.trim(),notes:$('notes').value.trim()});save()}session=null;clearInterval(tick);$('clock').textContent='00:00:00';$('status').textContent='Session saved.';$('startControls').classList.remove('hidden');$('activeControls').classList.add('hidden');$('pause').textContent='PAUSE';$('pause').onclick=pause;$('night').disabled=false;$('night').checked=false;$('supervisor').value='';$('notes').value='';update()}
+$('start').onclick=start;$('pause').onclick=pause;$('finish').onclick=finish;
+$('night').onchange=()=>{if(session&&session.running){settle();session.night=$('night').checked;update()}else if(session){session.night=$('night').checked}};
+function renderHistory(){let h=$('history');if(!data.trips.length){h.innerHTML='<div class="empty">No sessions saved yet.</div>';return}h.innerHTML=data.trips.map((t,i)=>{let d=new Date(t.date);return `<div class="trip"><div class="triptop"><span>${d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><span>${fmt(t.day+t.night)}</span></div><small>Day ${fmt(t.day)} · Night ${fmt(t.night)}</small><small>${escapeHtml(t.supervisor||'Supervisor not entered')}${t.notes?' · '+escapeHtml(t.notes):''}</small></div>`}).join('')}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('export').onclick=()=>{let rows=[['Date','Daytime seconds','Nighttime seconds','Supervisor','Notes'],...data.trips.map(t=>[t.date,t.day,t.night,t.supervisor,t.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='DriveLog-IL.csv';a.click();URL.revokeObjectURL(a.href)};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+update();
+</script>
+</body></html>
